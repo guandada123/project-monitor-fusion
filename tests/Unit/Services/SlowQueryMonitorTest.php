@@ -35,6 +35,20 @@ test('app service provider boot calls slow query monitor', function () {
     expect(true)->toBeTrue();
 });
 
+// 回归：2026-11-29 PMF CI run 46178850032 —— 测试环境下 provider 不得挂慢查询持久化。
+// 旧代码无条件调用 SlowQueryMonitor::boot()，迁移阶段的慢语句会被落库并残留到后续用例，
+// 使 SlowQueryMonitorTest 的统计断言整体偏 N。
+test('app service provider does not register slow query persistence in testing env', function () {
+    (new AppServiceProvider(app()))->boot();
+
+    $countBefore = DB::table('slow_queries')->count();
+
+    // 模拟一条慢语句：pg_sleep 会让实际耗时跨过 500ms 阈值
+    DB::select('select pg_sleep(0.6)');
+
+    expect(DB::table('slow_queries')->count())->toBe($countBefore);
+});
+
 // ─── Caller detection ───
 
 test('findCaller returns a non-vendor file path', function () {
