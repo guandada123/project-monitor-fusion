@@ -18,8 +18,11 @@ describe('SlowQueryMonitor component', function () {
     it('shows stats with data', function () {
         // time 必须显式固定：factory 默认生成 100~3000ms 随机值，
         // 而组件默认 filterMinDuration=500ms，随机值会导致 stats.total 每次不同
+        // captured_at 也必须避开窗口边界：组件默认 filterRange=24h 用
+        // now()->subHours(24) 截断，建记录与组件读取不是同一微秒，
+        // 恰好落在边界上的记录会被切掉一条 → CI 上呈现 6≠5 的间歇红。
         SlowQuery::factory()->count(5)->create([
-            'captured_at' => now()->subHour(),
+            'captured_at' => now(),
             'time' => 1200,
         ]);
 
@@ -38,8 +41,8 @@ describe('SlowQueryMonitor component', function () {
     });
 
     it('filters by type', function () {
-        SlowQuery::factory()->slow()->create(['captured_at' => now()->subHour()]);
-        SlowQuery::factory()->critical()->create(['captured_at' => now()->subHour()]);
+        SlowQuery::factory()->slow()->create(['captured_at' => now()->subMinutes(10)]);
+        SlowQuery::factory()->critical()->create(['captured_at' => now()->subMinutes(10)]);
 
         Livewire::test(SlowQueryMonitor::class)
             ->set('filterType', 'critical')
@@ -47,8 +50,8 @@ describe('SlowQueryMonitor component', function () {
     });
 
     it('filters by min duration', function () {
-        SlowQuery::factory()->create(['time' => 200, 'captured_at' => now()->subHour()]);
-        SlowQuery::factory()->create(['time' => 1500, 'captured_at' => now()->subHour()]);
+        SlowQuery::factory()->create(['time' => 200, 'captured_at' => now()->subMinutes(10)]);
+        SlowQuery::factory()->create(['time' => 1500, 'captured_at' => now()->subMinutes(10)]);
 
         Livewire::test(SlowQueryMonitor::class)
             ->set('filterMinDuration', 1000)
@@ -60,12 +63,12 @@ describe('SlowQueryMonitor component', function () {
         // 否则随机耗时会让记录被默认过滤掉，命中数量随机 → 断言时好时坏
         SlowQuery::factory()->create([
             'query' => 'SELECT * FROM users',
-            'captured_at' => now()->subHour(),
+            'captured_at' => now()->subMinutes(10),
             'time' => 1200,
         ]);
         SlowQuery::factory()->create([
             'query' => 'DELETE FROM logs',
-            'captured_at' => now()->subHour(),
+            'captured_at' => now()->subMinutes(10),
             'time' => 1200,
         ]);
 
@@ -92,7 +95,7 @@ describe('SlowQueryMonitor component', function () {
     });
 
     it('toggles expanded query detail', function () {
-        $sq = SlowQuery::factory()->create(['captured_at' => now()->subHour()]);
+        $sq = SlowQuery::factory()->create(['captured_at' => now()->subMinutes(10)]);
 
         Livewire::test(SlowQueryMonitor::class)
             ->call('toggleExpand', $sq->id)
@@ -100,7 +103,7 @@ describe('SlowQueryMonitor component', function () {
     });
 
     it('collapses on second toggle', function () {
-        $sq = SlowQuery::factory()->create(['captured_at' => now()->subHour()]);
+        $sq = SlowQuery::factory()->create(['captured_at' => now()->subMinutes(10)]);
 
         Livewire::test(SlowQueryMonitor::class)
             ->call('toggleExpand', $sq->id)
@@ -116,7 +119,7 @@ describe('SlowQueryMonitor component', function () {
     });
 
     it('loads trend chart data', function () {
-        SlowQuery::factory()->count(3)->create(['captured_at' => now()->subHour()]);
+        SlowQuery::factory()->count(3)->create(['captured_at' => now()->subMinutes(10)]);
 
         Livewire::test(SlowQueryMonitor::class)
             ->assertSet('trendChart.periods', fn ($v) => count($v) > 0);
@@ -132,7 +135,7 @@ describe('SlowQueryMonitor component', function () {
         // 原实现用 assertSee('25') 匹配整个 HTML，属假阳性断言——
         // 只要页面任意位置出现 "25" 子串就通过，统计真的错了也发现不了
         SlowQuery::factory()->count(25)->create([
-            'captured_at' => now()->subHour(),
+            'captured_at' => now(),
             'time' => 1200,
         ]);
 
