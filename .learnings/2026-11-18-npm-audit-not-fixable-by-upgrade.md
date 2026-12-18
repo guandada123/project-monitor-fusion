@@ -22,8 +22,8 @@ PMF CI 红，`Security Scan → npm audit` 报 **6 high**；Dependabot 恰好提
 - laravel-vite-plugin 最新 **3.2.1** 要求 **vite ^8**，升到 7 反而两边都不兼容。
 → **任何升级都消不掉该 advisory**；`scripts/npm-audit-gate.mjs` 的精确豁免（带移除条件）才是正解。
 
-## ★升级候选（跨项目）
+## ★升级候选（跨项目） 〔🔁auto-promote-2026-11-22·✅已评估·同族覆盖→「CI红…先查head含哪些提交」〕
 - **报「CI 红」前必须先核对 run.headSha 是否等于当前 HEAD**，否则会把「已修复」报成「正在红」。
-- **`npm audit` 的 high 数量不是可修复性的证据**：先看 `fixAvailable`，再 `npm view '<pkg>>ver'` 确认上游有补丁。
+- **`npm audit` 的 high 数量不是可修复性的证据**：先看 `fixAvailable`，再 `npm view '<pkg>>ver'` 确认上游有补丁。 〔🔁auto-promote-2026-11-22·⏳待固化(容量不足)→「外部工具先对照已量化瓶颈」〕
 - 常亮红灯会淹掉真警报 —— 无法上游修复的 advisory 用「精确豁免 + 移除条件 + 日志可见」处理，
   好过一票否决把 CI 永久钉红。
