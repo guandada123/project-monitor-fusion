@@ -22,7 +22,7 @@ COPY --from=composer /build/vendor/livewire/flux/dist/flux.css vendor/livewire/f
 RUN npm run build
 
 # Stage 3: 运行时 (PHP-FPM + Alpine)
-FROM php:8.5-fpm-alpine AS runtime
+FROM php:8.6-fpm-alpine AS runtime
 
 # ─── 系统依赖 & PHP 扩展 ───
 # ⚠️ 刻意不装 `opcache`（2026-09-28）：**基础镜像已内置**（`php -m` 里有 `Zend OPcache v8.5.11`）。
