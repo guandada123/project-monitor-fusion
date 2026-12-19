@@ -1,9 +1,9 @@
 {
-  "taken_at": "2026-12-18T19:00:05Z",
+  "taken_at": "2026-12-19T19:00:04Z",
   "database": "project_monitor",
   "tables": 26,
   "schema_bytes": 41487,
-  "data_bytes": 70518,
-  "sensitive_file": "sensitive-20261219.sql",
+  "data_bytes": 70952,
+  "sensitive_file": "sensitive-20261220.sql",
   "rows": { "projects": 9, "roles": 3 }
 }
